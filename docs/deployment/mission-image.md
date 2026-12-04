@@ -2,6 +2,8 @@
 
 This guide describes the Python deployment scripts from [JDR-47](https://uwjdr.atlassian.net/browse/JDR-47) and [PR #25](https://github.com/RileyHop1/Lunar-Hopper/pull/25). The scripts are now in the repository under `scripts/`. They were still on a feature branch during the November 25 bench test recorded below.
 
+For the Pi module and Jetson base station, use [Deploy to the Pi or Jetson](device-images.md). This page covers the shared bench image and its historical validation.
+
 ## Prerequisites
 
 - Linux ARM64 test machine with Docker Engine running and Python 3.7 or newer.
