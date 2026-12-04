@@ -1,6 +1,6 @@
-# Lunar Hopper — A Terrain Mapping Demonstrator
+# Lunar Hopper — Distributed Autonomous Terrain Mapping
 
-Lunar Hopper is JDR's senior engineering project to demonstrate terrain mapping between sites. An Earth-based drone carries a detachable Jetson module with a camera and LiDAR. The drone's short flights stand in for lunar hops, and the module can collect data and build a terrain map on its own.
+Lunar Hopper is JDR's lunar-exploration-inspired senior engineering project for Earth-based terrain mapping. The working direction is a single aircraft that records survey data and a stationary ground hub that reconstructs terrain after the survey. The first software proof uses recorded input on the bench; multi-drone coordination is future work.
 
 The project builds on the ROS 2 Jazzy development environment from the original search-and-rescue drone. See the [project overview](docs/README.md) for the new mission and prototype scope, and the [software roadmap](docs/software-roadmap.md) for open design decisions.
 
@@ -8,13 +8,15 @@ The project builds on the ROS 2 Jazzy development environment from the original 
 
 - [Documentation home](https://rileyhop1.github.io/Lunar-Hopper/) for available published versions.
 - [Development documentation](https://rileyhop1.github.io/Lunar-Hopper/development/) for the project overview, software roadmap, and contributing guides.
+- [Mapping architecture](docs/architecture.md) for the current working direction and the interfaces still to confirm.
 - [Documentation source](docs/README.md) for the Markdown files in this repository.
 
 ## System overview
 
-- **Carrier drone:** PX4 is the baseline for flight control. The team is comparing the existing airframe with a prebuilt PX4-compatible option.
-- **Detachable mapper:** The Jetson module handles camera and LiDAR capture and terrain mapping. It can also operate on the bench.
-- **Development:** ROS 2 Jazzy, Docker, and the existing CI checks support the transition.
+- **Survey drone:** Flight control remains independent of mapping. The payload records timestamped observations for later processing.
+- **Ground hub:** A stationary Jetson-class host is the working direction for reconstruction and comparison against reference terrain. Runtime compatibility is still to be verified.
+- **First software proof:** Replay representative data and produce a reviewable 3D map without relying on a live aircraft or a streaming link.
+- **Development:** The ROS 2 Jazzy workspace, Docker environment, and CI checks carry forward from the earlier project.
 
 ## Repository structure
 
@@ -22,10 +24,10 @@ The project builds on the ROS 2 Jazzy development environment from the original 
 .
 ├── packages/                     # ROS 2 Jazzy workspace
 │   ├── lunar_hopper_environment_test/      # Existing ROS 2 smoke tests
-│   └── lunar_hopper_mapper/       # Planned basic package for the detachable mapper
+│   └── lunar_hopper_mapper/       # Planned basic package for the mapping hub
 ├── docker/
-│   └── mission.Dockerfile         # ARM64 image build used as the Jetson starting point
-├── deployment/                   # Onboard deployment scripts and configuration
+│   └── mission.Dockerfile         # Existing ARM64 development image
+├── deployment/                   # Deployment scripts and configuration
 ├── firmware/                     # Reserved for PX4 configuration and firmware work
 ├── scripts/
 │   └── lint.py                    # Local and CI C++ checks

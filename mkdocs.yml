@@ -15,7 +15,12 @@ nav:
       - Install and Verify Docker: environment/docker.md
       - Start ROS 2 Jazzy: environment/ros-jazzy.md
       - Verify Your Environment: environment/verify.md
+      - Legacy Jetson Nano: environment/legacy-jetson-nano.md
+  - Deployment and Operation:
+      - Mission Image Deployment and Startup: deployment/mission-image.md
   - Project Planning:
+      - Mapping Architecture: architecture.md
+      - Software Architecture Reference: architecture-reference.md
       - Software Roadmap: software-roadmap.md
   - Contributing:
       - Create a ROS 2 Package: create-ros-package.md
