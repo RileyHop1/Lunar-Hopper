@@ -1,6 +1,8 @@
 name: ROS 2 tests
 
 on:
+  push:
+    branches: [Development]
   pull_request:
     branches: [Development, main]
 

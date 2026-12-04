@@ -1,0 +1,86 @@
+name: Promote Development to main
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_sha:
+        description: Full SHA of the reviewed Development tip
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: lunar-hopper-production-release
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check release commit and CI
+        id: check
+        env:
+          RELEASE_SHA: ${{ inputs.release_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Use a full lowercase 40-character commit SHA."
+            exit 1
+          fi
+
+          git fetch --no-tags origin \
+            refs/heads/main:refs/remotes/origin/main \
+            refs/heads/Development:refs/remotes/origin/Development
+
+          if [[ "$RELEASE_SHA" != "$(git rev-parse origin/Development)" ]]; then
+            echo "::error::The selected commit is not the current Development tip."
+            exit 1
+          fi
+          if [[ "$RELEASE_SHA" == "$(git rev-parse origin/main)" ]]; then
+            echo "main already points to the selected commit."
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor origin/main "$RELEASE_SHA"; then
+            echo "::error::main cannot fast-forward to the selected commit."
+            exit 1
+          fi
+
+          conclusion=$(gh run list --repo "$GITHUB_REPOSITORY" \
+            --workflow ros-tests.yml --branch Development --event push \
+            --commit "$RELEASE_SHA" --limit 1 --json conclusion \
+            --jq '.[0].conclusion // ""')
+          if [[ "$conclusion" != success ]]; then
+            echo "::error::ROS 2 tests and Ruff must pass on this exact Development push."
+            exit 1
+          fi
+          echo "release_sha=$RELEASE_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Get a repository-scoped release token
+        if: steps.check.outputs.release_sha != ''
+        id: release-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Fast-forward main
+        if: steps.check.outputs.release_sha != ''
+        env:
+          RELEASE_SHA: ${{ steps.check.outputs.release_sha }}
+          GH_TOKEN: ${{ steps.release-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git --hostname github.com
+          git push origin "$RELEASE_SHA:refs/heads/main"
