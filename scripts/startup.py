@@ -1,3 +1,5 @@
+"""Run the existing bench-image updater with its default options."""
+
 from update import update
 
 

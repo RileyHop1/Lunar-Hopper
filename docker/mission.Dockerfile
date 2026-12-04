@@ -1,4 +1,4 @@
-#Grabs the base image for ros2, other imporant packages will need to be added later.
+# Shared ROS 2 Jazzy bench image. The filename and registry name are legacy identifiers.
 FROM ros:jazzy-ros-base-noble
 
 
