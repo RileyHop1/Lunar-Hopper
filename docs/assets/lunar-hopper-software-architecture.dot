@@ -1,0 +1,56 @@
+digraph Hopper {
+ graph [rankdir=TB, bgcolor="white", pad="0.32", nodesep="0.32", ranksep="0.46", fontname="DejaVu Sans", label="LUNAR HOPPER  /  SOFTWARE ARCHITECTURE\nDesign proposal • 03 Dec 2026  |  Solid: core mapping   Dashed: autonomy extension / conditional interface", labelloc=t, fontsize=19, fontcolor="#152a40", splines=polyline, compound=true];
+ node [shape=box, style="rounded,filled", fillcolor="#f1f6fb", color="#64819c", fontname="DejaVu Sans", fontsize=11, margin="0.15,0.10", fontcolor="#152a40"];
+ edge [color="#54718b", fontname="DejaVu Sans", fontsize=9, fontcolor="#34516b", arrowsize=.7];
+ subgraph cluster_payload {
+ label="A  /  DETACHABLE PAYLOAD  •  repeat per hopper"; color="#91adc6"; style="rounded"; fontcolor="#163b5c"; fontsize=14;
+ sensor [label="A1  3D LiDAR + IMU\nUnitree L2 candidate"];
+ pico [label="A6  Raspberry Pi Pico\nIndependent watchdog",fillcolor="#fff4df",color="#b28a4c"];
+ subgraph cluster_pi { label="Raspberry Pi 5  /  ROS 2 Jazzy • Docker"; color="#b9c9d8"; style="rounded";
+ driver [label="A2  Sensor driver + calibration\nHardware timestamps preferred / TF"];
+ manager [label="A3  Mission manager\nTimer • health • fault states"];
+ bag [label="A4  rosbag2 / MCAP\nLocal persistent recording", shape=cylinder];
+ comm [label="A5  Communications\nDDS status + commands / rsync + SHA-256"];
+ {rank=same; driver; manager;}
+ driver -> bag [label="LiDAR + IMU"];
+ manager -> driver [label="preflight check"];
+ manager -> bag [label="start / stop"];
+ bag -> comm [label="closed recording"];
+ manager -> comm [dir=both,label="control / status"];
+ }
+ {rank=same; sensor;pico;}
+ sensor -> driver [label="sensor data"];
+ pico -> manager [dir=both,label="UART heartbeat / faults"];
+ pico -> manager [style=dashed,color="#b28a4c",label="reset circuitry TBD",constraint=false];
+ }
+ subgraph cluster_flight {label="C  /  CARRIER FLIGHT SAFETY\nAutonomy extension"; color="#b28a4c"; fontcolor="#75551d"; style="rounded,dashed"; fontsize=13;
+ fc [label="C1  Flight controller (PX4 candidate)\nIndependent safety / return or land",fillcolor="#fff4df",color="#b28a4c"];
+ }
+ manager -> fc [dir=both,style=dashed,color="#b28a4c",fontcolor="#75551d",label="MAVLink: heartbeat / abort / status",constraint=false];
+ subgraph cluster_ground {label="B  /  GROUND STATION  •  Jetson-class target / Docker"; color="#80a89d"; fontcolor="#20594f"; style="rounded"; fontsize=14;
+ control [label="B1  Mission coordination\nPer-hopper DDS namespaces",fillcolor="#edf7f3",color="#6e9f90"];
+ ingest [label="B2  Recording ingest\nVerify SHA-256 • acknowledge",fillcolor="#edf7f3",color="#6e9f90"];
+ raw [label="B3  Verified raw MCAP files\nPersistent SSD",shape=cylinder,fillcolor="#edf7f3",color="#6e9f90"];
+ lio [label="B4  Replay + LiDAR-inertial mapping\nFAST-LIO2 / Point-LIO candidate fallback",fillcolor="#edf7f3",color="#6e9f90"];
+ merge [label="B5  PCL / Generalized ICP\nRegister local maps to global frame",fillcolor="#edf7f3",color="#6e9f90"];
+ valid [label="B6  Validation\nError • overlap • convergence",shape=diamond,style=filled,fillcolor="#f7f1e4",color="#b28a4c"];
+ reject [label="B7  Reject / flag\nPreserve inputs for reprocessing",fillcolor="#fff4df",color="#b28a4c"];
+ files [label="B8  Versioned PCD files\nGlobal + local point clouds",shape=cylinder,fillcolor="#edf7f3",color="#6e9f90"];
+ db [label="B9  SQLite metadata\nVersions • provenance • retention",shape=cylinder,fillcolor="#edf7f3",color="#6e9f90"];
+ viz [label="B10  RViz2\nValidated global map",fillcolor="#edf7f3",color="#6e9f90"];
+ {rank=same; control;ingest;}
+ {rank=same; reject;valid;}
+ {rank=same; files;db;}
+ ingest -> raw -> lio -> merge -> valid;
+ valid -> reject [label="fail"];
+ valid -> files [label="pass"];
+ valid -> db [label="result"];
+ reject -> db [label="failure record"];
+ lio -> files [label="preserve local map",constraint=false];
+ files -> merge [label="prior global map",constraint=false];
+ files -> db [dir=both,label="index / prune"];
+ files -> viz [label="PointCloud2 / TF"];
+ }
+ comm -> control [dir=both,label="Wi-Fi / Fast DDS\ncontrol + telemetry"];
+ comm -> ingest [dir=both,label="Wi-Fi / rsync over SSH\nMCAP + hash / verified ACK",penwidth=1.6];
+ }

@@ -10,25 +10,24 @@ The ROS 2 Jazzy workspace, ARM64 container build, and GitHub Actions checks prov
 - Extend the current C++ and Python CI checks in [JDR-53](https://uwjdr.atlassian.net/browse/JDR-53).
 - Create the basic ROS 2 package in [JDR-55](https://uwjdr.atlassian.net/browse/JDR-55). The package milestone is a clean build and discovery by ROS 2.
 
-## 2. Select the survey drone and stationary mapping hub
+## 2. Prove recorded replay first
 
-- Revisit [JDR-58](https://uwjdr.atlassian.net/browse/JDR-58) and [JDR-59](https://uwjdr.atlassian.net/browse/JDR-59) for a lightweight drone, camera, communications module, sensors, battery and compatible STM32 flight controller. Treat approximately $150 as a target pending a complete bill of materials and flight tests.
-- Use existing autopilot firmware for onboard sensor fusion, stabilization, waypoint navigation and failsafes. PX4 is preferred for ROS 2 integration; confirm supported hardware, firmware and interfaces before committing to it.
-- Verify the Jetson runtime and ROS 2 Jazzy/ARM64 deployment assumptions in [JDR-52](https://uwjdr.atlassian.net/browse/JDR-52) and [JDR-47](https://uwjdr.atlassian.net/browse/JDR-47). Original Nano software compatibility and mapping throughput remain open risks.
+- Choose a representative recording and document what is in it. For LiDAR-inertial mapping candidates, check scan and IMU timestamps, frames, and calibration metadata.
+- Run a reference configuration first, then replay the same input through the project interface. Save the dataset reference, configuration, and a resulting map and trajectory, or document the exact blocker.
+- Define how to compare the map with independently measured reference terrain. Keep numerical pass/fail criteria open until reviewed.
 
-## 3. Build the distributed mapping pipeline
+## 3. Confirm the hardware and the acquisition-to-mapping contract
 
-- Define camera calibration, acquisition timestamps, clock alignment, vehicle identifiers, coordinate frames and telemetry interfaces. Keep image transport separate from flight-critical control.
-- Establish bench tests for image and telemetry reception, recording, packet loss and delayed data. Compare live streaming against recorded replay.
-- Evaluate visual or visual-inertial SLAM on the hub using recorded surveys. Determine whether raw synchronized IMU samples are needed in addition to fused flight estimates.
-- Add dense reconstruction or depth processing and elevation-grid export; sparse SLAM landmarks alone do not constitute a topographic map. Benchmark map quality, latency, memory and throughput.
+- Record the selected sensor and compute roles, timestamp and frame semantics, recording format, and data handoff in the [mapping architecture](architecture.md).
+- Verify the stationary Jetson runtime and the ROS 2 Jazzy/ARM64 deployment assumptions in [JDR-52](https://uwjdr.atlassian.net/browse/JDR-52) and [JDR-47](https://uwjdr.atlassian.net/browse/JDR-47). A running container does not validate mapping.
+- Replace recorded replay with real capture at the same interface and rerun bench checks before flight integration.
 
 ## 4. Validate the single-drone demonstration
 
-Progress from bench replay to supervised manual flight, then preplanned route execution with local autopilot failsafes. Demonstrate overlapping image collection, mapping at the stationary hub, and comparison against known terrain features or elevation measurements. Agree on quantitative acceptance thresholds before integrated testing. Validate safe behavior on communications loss independently of SLAM availability.
+After the standalone mapping path is reproducible and the aircraft integration has passed its safety and approval gates, evaluate a supervised survey end to end: capture, recover the recording, reconstruct, and compare to reference terrain.
 
-## 5. Prepare for future multi-drone mapping
+## 5. Keep later extensions separate
 
-Keep per-vehicle streams, calibration, timestamps and local frames separate; plan inter-vehicle map alignment and shared-map integration. Multi-drone flight, route allocation and concurrent mapping are future extensions requiring separate validation, not commitments for the current capstone demonstration.
+Live mapping, continuous raw-data streaming, and multi-drone coordination are follow-on work. They do not gate the first demonstration.
 
 The [previous SAR roadmap](https://github.com/RileyHop1/Lunar-Hopper/blob/665cfd7ad11caf90c4cba1583f458345bb0709cf/docs/software-roadmap.md) preserves the original development plan and diagram.
