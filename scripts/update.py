@@ -8,24 +8,32 @@ logger = logging.getLogger(__name__)
 BENCH_IMAGE = "ghcr.io/rileyhop1/lunar-hopper-mission"
 BENCH_CONTAINER_NAME = "lunar-hopper"
 STABLE_TAG = "stable"
+DEPLOYMENTS = {
+    "bench": (BENCH_IMAGE, BENCH_CONTAINER_NAME),
+    "module": ("ghcr.io/rileyhop1/lunar-hopper-module", "lunar-hopper-module"),
+    "base-station": (
+        "ghcr.io/rileyhop1/lunar-hopper-base-station",
+        "lunar-hopper-base-station",
+    ),
+}
 
 
 def main():
     parser = argparse.ArgumentParser()
 
-    parser.add_argument(
-        "tag", nargs="?", help="This is the image that will be used"
-    )
+    parser.add_argument("tag", nargs="?", help="Image tag (defaults to latest)")
 
     parser.add_argument(
-        "--local", help="Pull a specified local tag", action="store_true"
+        "--local", help="Use a locally cached image", action="store_true"
     )
+
+    parser.add_argument("--role", choices=DEPLOYMENTS, default="bench")
 
     args = parser.parse_args()
-    update(args.tag, args.local)
+    update(args.tag, args.local, args.role)
 
 
-def deploy(tag):
+def deploy(image_ref, container_name):
 
     res = subprocess.run(
         [
@@ -34,7 +42,7 @@ def deploy(tag):
             "-q",
             "-a",
             "--filter",
-            f"name=^/{BENCH_CONTAINER_NAME}$",
+            f"name=^/{container_name}$",
         ],
         capture_output=True,
         text=True,
@@ -42,10 +50,8 @@ def deploy(tag):
     )
 
     if res.stdout.strip():
-        subprocess.run(
-            ["docker", "stop", f"{BENCH_CONTAINER_NAME}"], check=True
-        )
-        subprocess.run(["docker", "rm", f"{BENCH_CONTAINER_NAME}"], check=True)
+        subprocess.run(["docker", "stop", container_name], check=True)
+        subprocess.run(["docker", "rm", container_name], check=True)
     subprocess.run(
         [
             "docker",
@@ -53,14 +59,17 @@ def deploy(tag):
             "-d",
             "--pull=never",
             "--name",
-            f"{BENCH_CONTAINER_NAME}",
-            f"{BENCH_IMAGE}:{tag or 'latest'}",
+            container_name,
+            image_ref,
         ],
         check=True,
     )
 
 
-def update(tag="latest", local=False):
+def update(tag="latest", local=False, role="bench"):
+    image, container_name = DEPLOYMENTS[role]
+    image_ref = f"{image}:{tag or 'latest'}"
+
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -70,34 +79,29 @@ def update(tag="latest", local=False):
 
     try:
         if not local:
-            subprocess.run(
-                ["docker", "pull", f"{BENCH_IMAGE}:{tag or 'latest'}"],
-                check=True,
-            )
+            subprocess.run(["docker", "pull", image_ref], check=True)
         else:
             subprocess.run(
-                [
-                    "docker",
-                    "image",
-                    "inspect",
-                    f"{BENCH_IMAGE}:{tag or 'latest'}",
-                ],
+                ["docker", "image", "inspect", image_ref],
                 stdout=subprocess.DEVNULL,
                 check=True,
             )
 
-        deploy(tag)
+        deploy(image_ref, container_name)
         logger.info("Successful update")
 
     except subprocess.CalledProcessError as e:
         logger.error("Command failed: %s, exit code %s", e.cmd, e.returncode)
+        if role != "bench":
+            raise
+
         res = subprocess.run(
             [
                 "docker",
                 "ps",
                 "-q",
                 "--filter",
-                f"name=^/{BENCH_CONTAINER_NAME}$",
+                f"name=^/{container_name}$",
             ],
             capture_output=True,
             text=True,
@@ -107,7 +111,7 @@ def update(tag="latest", local=False):
         if not res.stdout.strip():
             try:
                 # Fallback assumes a locally cached stable bench image.
-                deploy(STABLE_TAG)
+                deploy(f"{image}:{STABLE_TAG}", container_name)
 
             except subprocess.CalledProcessError as e:
                 logger.critical(
