@@ -83,14 +83,14 @@ The operator reported successfully running ROS 2 Jazzy in the container. Exact i
 
 ## Project deployment and remaining work
 
-The same board subsequently pulled the Lunar Hopper mission image using a published commit tag, ran it to exit code 0, replaced the stopped container, deployed from the cache and recovered from a failed remote pull using a local stable image. See the [mission deployment guide](../deployment/mission-image.md) for commands, evidence limits and outstanding cases.
+The same board subsequently pulled the Lunar Hopper ARM64 bench image (`lunar-hopper-mission`) using a published commit tag, ran it to exit code 0, replaced the stopped container, deployed from the cache and recovered from a failed remote pull using a local stable image. See the [bench image deployment guide](../deployment/mission-image.md) for commands, evidence limits and outstanding cases.
 
 | Capability | Status |
 | --- | --- |
 | SD flash and host boot | Reported successful |
 | CUDA device enumeration | Reported PASS |
 | Docker and ROS 2 Jazzy container | Reported successful |
-| Mission image deployment and basic recovery | Reported successful |
+| Bench image deployment and basic recovery | Reported successful |
 | Full ROS publisher/subscriber communication | Not verified in this bring-up |
 | Actual GPU computation and GPU access inside Docker | Not verified |
 | Camera capture and LiDAR integration | Not verified |

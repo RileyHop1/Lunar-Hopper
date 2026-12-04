@@ -1,6 +1,6 @@
 # Start ROS 2 Jazzy
 
-Use the same ROS 2 Jazzy base image as the project's Pi mission Dockerfile to open a development shell. Docker runs the Linux environment, and a bind mount makes your local checkout available inside it.
+Use the same ROS 2 Jazzy base image as the project's shared ARM64 bench Dockerfile (`docker/mission.Dockerfile`) to open a development shell. Docker runs the Linux environment, and a bind mount makes your local checkout available inside it.
 
 ## Before you start
 

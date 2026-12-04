@@ -1,4 +1,4 @@
-name: Publish Pi mission image
+name: Publish Lunar Hopper ARM64 bench image
 
 on:
   push:
@@ -17,10 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Build mission image
+      - name: Build ARM64 bench image
         run: docker build -f docker/mission.Dockerfile -t "$IMAGE:$GITHUB_SHA" .
 
-      - name: Check ROS 2 workspace
+      - name: Check ROS 2 environment test package
         run: |
           docker run --rm "$IMAGE:$GITHUB_SHA" \
             bash -c 'source /ros_ws/install/setup.bash && ros2 pkg prefix lunar_hopper_environment_test'
@@ -32,7 +32,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish mission image
+      - name: Publish ARM64 bench image
         run: |
           docker push "$IMAGE:$GITHUB_SHA"
           docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"

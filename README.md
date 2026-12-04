@@ -14,7 +14,7 @@ The project builds on the ROS 2 Jazzy development environment from the original 
 ## System overview
 
 - **Survey drone:** Flight control remains independent of mapping. The payload records timestamped observations for later processing.
-- **Ground hub:** A stationary Jetson-class host is the working direction for reconstruction and comparison against reference terrain. Runtime compatibility is still to be verified.
+- **Ground station:** A stationary Jetson-class host is the working direction for reconstruction and comparison against reference terrain. Runtime compatibility is still to be verified.
 - **First software proof:** Replay representative data and produce a reviewable 3D map without relying on a live aircraft or a streaming link.
 - **Development:** The ROS 2 Jazzy workspace, Docker environment, and CI checks carry forward from the earlier project.
 
@@ -23,14 +23,15 @@ The project builds on the ROS 2 Jazzy development environment from the original 
 ```text
 .
 ├── packages/                     # ROS 2 Jazzy workspace
-│   ├── lunar_hopper_environment_test/      # Existing ROS 2 smoke tests
-│   └── lunar_hopper_mapper/       # Planned basic package for the mapping hub
+│   └── lunar_hopper_environment_test/      # Existing ROS 2 smoke tests
 ├── docker/
-│   └── mission.Dockerfile         # Existing ARM64 development image
-├── deployment/                   # Deployment scripts and configuration
+│   └── mission.Dockerfile         # Shared ARM64 bench image (legacy filename)
+├── deployment/                   # Reserved for deployment configuration
 ├── firmware/                     # Reserved for PX4 configuration and firmware work
 ├── scripts/
-│   └── lint.py                    # Local and CI C++ checks
+│   ├── lint.py                    # Local and CI C++ checks
+│   ├── startup.py                 # Bench-image startup wrapper
+│   └── update.py                  # Bench-image updater
 ├── .github/
 │   └── workflows/                 # ROS tests, documentation, and image publishing
 ├── docs/
@@ -40,7 +41,7 @@ The project builds on the ROS 2 Jazzy development environment from the original 
 └── mkdocs.yml                    # Documentation site configuration
 ```
 
-The basic mapper package setup is tracked in [JDR-55](https://uwjdr.atlassian.net/browse/JDR-55). The smoke-test package rename is tracked in [JDR-54](https://uwjdr.atlassian.net/browse/JDR-54).
+The planned mapper package is tracked in [JDR-55](https://uwjdr.atlassian.net/browse/JDR-55). The smoke-test package rename is tracked in [JDR-54](https://uwjdr.atlassian.net/browse/JDR-54).
 
 ## C++ checks
 
@@ -48,4 +49,4 @@ From the repository root in the Jazzy container, run `python3 scripts/lint.py pa
 
 ## Build and deployment
 
-Follow [the environment setup guide](docs/environment/README.md) to build the Jazzy workspace and run the existing tests. The current ARM64 build is the starting point for [Jetson deployment work](https://uwjdr.atlassian.net/browse/JDR-52).
+Follow [the environment setup guide](docs/environment/README.md) to build the Jazzy workspace and run the existing tests. The current ARM64 bench image (`lunar-hopper-mission`) is the starting point for [Jetson deployment work](https://uwjdr.atlassian.net/browse/JDR-52). It is not a dedicated Pi module image or a running mapping service. The planned split is a Pi module image for capture and recording, and a Jetson ground-station image for offline mapping.
