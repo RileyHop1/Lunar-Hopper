@@ -8,7 +8,7 @@ That sent our capstone planning in a new direction. *What could we learn about a
 
 ## What we’re building
 
-**Lunar Hopper** is now a lunar-inspired, Earth-based distributed autonomous terrain mapping demonstrator. Instead of flying the Jetson computer, a small survey drone carries lightweight sensors and runs local autopilot firmware while a stationary Jetson hub reconstructs terrain from the observations. Preplanned routes provide overlapping viewpoints, and live transmission is the intended primary data path. The initial demonstration uses one drone, with a future multi-drone architecture in mind. This is an Earth-based analog, not a claim that rotorcraft could fly on the Moon.
+**Lunar Hopper** is now a lunar-inspired, Earth-based distributed autonomous terrain mapping demonstrator. Instead of flying the Jetson computer, a small survey drone carries lightweight sensors and runs local autopilot firmware while a stationary Jetson hub reconstructs terrain from the observations. The current working direction makes recorded replay and post-flight reconstruction the first software proof; live transmission is not required. The initial demonstration uses one drone, with a future multi-drone architecture in mind. This is an Earth-based analog, not a claim that rotorcraft could fly on the Moon.
 
 The search-and-rescue plan gave us a head start on flight control and the ROS 2 development setup. Now we get to use that work to find out how much a new viewpoint can add to the map.
 
