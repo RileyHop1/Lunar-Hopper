@@ -18,6 +18,7 @@ nav:
       - Legacy Jetson Nano: environment/legacy-jetson-nano.md
   - Deployment and Operation:
       - ARM64 Bench Image Deployment and Startup: deployment/mission-image.md
+      - Production Release: deployment/production-release.md
   - Project Planning:
       - Mapping Architecture: architecture.md
       - Software Architecture Reference: architecture-reference.md
