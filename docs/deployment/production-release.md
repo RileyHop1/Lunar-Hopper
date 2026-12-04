@@ -15,3 +15,7 @@ Use **Promote Development to main** in GitHub Actions after reviewing the releas
 2. Open **Actions → Promote Development to main → Run workflow**. Select `main`, enter that SHA, and obtain the production environment approval.
 3. The job refuses a stale SHA, missing or failed CI, or a non-fast-forward update. If it stops, resolve the blocker rather than forcing the branch.
 4. After it succeeds, confirm `main` points to the selected SHA and check **Build and publish Lunar Hopper ARM64 images** for that commit. Publishing does not deploy to a device or promote a `stable` tag. If new work lands on `Development` afterward, it should be ahead of `main`, not diverged.
+
+## Test the release workflow with a docs-only change
+
+Merge the reviewed docs PR into `Development`, then wait for the **ROS 2 tests** push run on that exact commit. Use its full SHA, not the PR branch SHA, as `release_sha`. After approval, confirm the promotion moved `main` to the same SHA, then check the image-publishing run and the updated stable GitHub Pages version. This still advances production and publishes images; it does not run `update.py` on a device. For a no-change guard test, enter the already-shared SHA when both branches match.

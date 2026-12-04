@@ -17,6 +17,7 @@ nav:
       - Verify Your Environment: environment/verify.md
       - Legacy Jetson Nano: environment/legacy-jetson-nano.md
   - Deployment and Operation:
+      - Deploy to the Pi or Jetson: deployment/device-images.md
       - ARM64 Bench Image Deployment and Startup: deployment/mission-image.md
       - Production Release: deployment/production-release.md
   - Project Planning:
