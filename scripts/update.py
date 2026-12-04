@@ -29,7 +29,9 @@ def main():
     """Parse the CLI arguments and pass them to update()."""
     parser = argparse.ArgumentParser()
 
-    parser.add_argument("tag", nargs="?", help="Image tag (defaults to latest)")
+    parser.add_argument(
+        "tag", nargs="?", help="Image tag (defaults to latest)"
+    )
 
     parser.add_argument(
         "--local", help="Use a locally cached image", action="store_true"
@@ -88,8 +90,9 @@ def update(tag="latest", local=False, role="bench"):
         role: "bench", "module", or "base-station". Selects both the
             image and the only container this call may replace.
 
-    Only the bench role tries its cached "stable" image on failure, and
-    only if its container is not running. Other roles report the error.
+    If a registry pull fails and the role is not running, try that
+    role's stable tag. Use the cache first, then GHCR for non-bench roles.
+    A non-bench local lookup or container launch failure is not retried.
     """
     image, container_name = DEPLOYMENTS[role]
     image_ref = f"{image}:{tag or 'latest'}"
@@ -101,6 +104,7 @@ def update(tag="latest", local=False, role="bench"):
 
     logger.info("Running update")
 
+    pulling = not local
     try:
         if not local:
             subprocess.run(["docker", "pull", image_ref], check=True)
@@ -111,12 +115,13 @@ def update(tag="latest", local=False, role="bench"):
                 check=True,
             )
 
+        pulling = False
         deploy(image_ref, container_name)
         logger.info("Successful update")
 
     except subprocess.CalledProcessError as e:
         logger.error("Command failed: %s, exit code %s", e.cmd, e.returncode)
-        if role != "bench":
+        if role != "bench" and not pulling:
             raise
 
         res = subprocess.run(
@@ -132,16 +137,30 @@ def update(tag="latest", local=False, role="bench"):
             check=True,
         )
 
-        if not res.stdout.strip():
-            try:
-                # Fallback assumes a locally cached stable bench image.
-                deploy(f"{image}:{STABLE_TAG}", container_name)
-
-            except subprocess.CalledProcessError as e:
-                logger.critical(
-                    "Recovery failed: %s, exit code %s", e.cmd, e.returncode
-                )
+        if res.stdout.strip():
+            if role != "bench":
                 raise
+            return
+
+        stable_ref = f"{image}:{STABLE_TAG}"
+        logger.warning("Trying stable fallback: %s", stable_ref)
+        try:
+            if role != "bench":
+                try:
+                    subprocess.run(
+                        ["docker", "image", "inspect", stable_ref],
+                        stdout=subprocess.DEVNULL,
+                        check=True,
+                    )
+                except subprocess.CalledProcessError:
+                    subprocess.run(["docker", "pull", stable_ref], check=True)
+
+            deploy(stable_ref, container_name)
+        except subprocess.CalledProcessError as e:
+            logger.critical(
+                "Recovery failed: %s, exit code %s", e.cmd, e.returncode
+            )
+            raise
 
 
 if __name__ == "__main__":
