@@ -19,6 +19,7 @@ nav:
   - Deployment and Operation:
       - Mission Image Deployment and Startup: deployment/mission-image.md
   - Project Planning:
+      - Mapping Architecture: architecture.md
       - Software Roadmap: software-roadmap.md
   - Contributing:
       - Create a ROS 2 Package: create-ros-package.md
