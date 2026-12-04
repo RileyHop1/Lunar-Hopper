@@ -1,6 +1,8 @@
-name: Publish Pi mission image
+name: Build and publish Lunar Hopper ARM64 images
 
 on:
+  pull_request:
+    branches: [Development, main]
   push:
     branches: [main]
 
@@ -13,14 +15,15 @@ env:
 
 jobs:
   publish:
+    if: github.event_name == 'push'
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v6
 
-      - name: Build mission image
+      - name: Build ARM64 bench image
         run: docker build -f docker/mission.Dockerfile -t "$IMAGE:$GITHUB_SHA" .
 
-      - name: Check ROS 2 workspace
+      - name: Check ROS 2 environment test package
         run: |
           docker run --rm "$IMAGE:$GITHUB_SHA" \
             bash -c 'source /ros_ws/install/setup.bash && ros2 pkg prefix lunar_hopper_environment_test'
@@ -32,8 +35,40 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish mission image
+      - name: Publish ARM64 bench image
         run: |
           docker push "$IMAGE:$GITHUB_SHA"
           docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
           docker push "$IMAGE:latest"
+
+  role-images:
+    name: Build ${{ matrix.role }} image
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [module, base-station]
+    env:
+      ROLE: ${{ matrix.role }}
+      ROLE_IMAGE: ghcr.io/rileyhop1/lunar-hopper-${{ matrix.role }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -f "docker/$ROLE.Dockerfile" -t "$ROLE_IMAGE:$GITHUB_SHA" .
+      - name: Smoke-test image
+        run: docker run --rm "$ROLE_IMAGE:$GITHUB_SHA"
+      - name: Sign in to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish image
+        if: github.event_name == 'push'
+        run: |
+          docker push "$ROLE_IMAGE:$GITHUB_SHA"
+          docker tag "$ROLE_IMAGE:$GITHUB_SHA" "$ROLE_IMAGE:latest"
+          docker push "$ROLE_IMAGE:latest"

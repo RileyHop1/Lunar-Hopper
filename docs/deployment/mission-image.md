@@ -1,25 +1,18 @@
-# Mission image deployment and startup
+# ARM64 bench image deployment and startup
 
-This guide describes the Python deployment scripts from [JDR-47](https://uwjdr.atlassian.net/browse/JDR-47) and [PR #25](https://github.com/RileyHop1/Lunar-Hopper/pull/25). At the time of the November 25 bench test, the scripts were on the feature branch and not yet merged into Development.
+This guide describes the Python deployment scripts from [JDR-47](https://uwjdr.atlassian.net/browse/JDR-47) and [PR #25](https://github.com/RileyHop1/Lunar-Hopper/pull/25). The scripts are now in the repository under `scripts/`. They were still on a feature branch during the November 25 bench test recorded below.
 
 ## Prerequisites
 
 - Linux ARM64 test machine with Docker Engine running and Python 3.7 or newer.
-- Access to the GitHub Container Registry (GHCR) and a published ARM64 mission image tag.
+- Access to the GitHub Container Registry (GHCR) and a published ARM64 bench image tag.
 - A checkout containing `scripts/update.py` and `scripts/startup.py`.
 - Permission to use Docker. The examples use `sudo` when needed.
 - An isolated bench machine: the script stops and removes the existing container named `lunar-hopper`. Data in that container's writable layer is lost.
 
-The mission image is `ghcr.io/rileyhop1/lunar-hopper-mission`. Find available tags on the [package page](https://github.com/users/RileyHop1/packages/container/package/lunar-hopper-mission) or in the successful publishing workflow logs. Do not assume that a Git commit automatically has a corresponding published image.
+The bench image retains its historical registry name, `ghcr.io/rileyhop1/lunar-hopper-mission`. Find available tags on the [package page](https://github.com/users/RileyHop1/packages/container/package/lunar-hopper-mission) or in the successful publishing workflow logs. Do not assume that a Git commit automatically has a corresponding published image.
 
-To test the unmerged implementation:
-
-```bash
-git clone -b JDR-47-python-docker-script https://github.com/RileyHop1/Lunar-Hopper.git
-cd Lunar-Hopper
-```
-
-Once the scripts have merged, use the appropriate current checkout instead.
+Use a current checkout with the scripts present. The November 25 feature branch was used for historical testing, not as a prerequisite.
 
 ## Command-line usage
 
@@ -68,7 +61,7 @@ sudo docker ps -a --filter name=lunar-hopper
 sudo docker inspect --format '{{.Config.Image}} {{.State.Status}} {{.State.ExitCode}}' lunar-hopper
 ```
 
-The deliberately nonexistent tag should fail to pull. If no mission container is running, recovery should launch the cached `stable` image. If a mission container is running, the script should preserve it instead. Confirm the actual image and state, not just the script's exit status. Stable promotion is manual; a cached image is not automatically known-good.
+The deliberately nonexistent tag should fail to pull. If no bench container is running, recovery should launch the cached `stable` image. If a bench container is running, the script should preserve it instead. Confirm the actual image and state, not just the script's exit status. Stable promotion is manual; a cached image is not automatically known-good.
 
 ## November 25 bench results
 
@@ -84,7 +77,7 @@ The following observations were reported by the operator on the [legacy Jetson N
 | Running-container replacement and preservation on failed pull/local lookup | Not yet verified. |
 | Recovery without a stable image; startup wrapper; comprehensive logging checks | Not yet verified. |
 
-The current Dockerfile uses `CMD ["bash"]`; a detached noninteractive shell can exit normally. Exit 0 does not demonstrate a long-running mission service. [JDR-95](https://uwjdr.atlassian.net/browse/JDR-95) tracks the persistent ROS 2 mission node and outstanding regression tests. The publishing change in PR #25 adds a `latest` tag alongside the commit SHA; it was not available during this bench test.
+The current Dockerfile uses `CMD ["bash"]`; a detached noninteractive shell can exit normally. Exit 0 does not demonstrate a long-running mapping or capture service. [JDR-95](https://uwjdr.atlassian.net/browse/JDR-95) tracks the persistent ROS 2 mission node and outstanding regression tests. The publishing change in PR #25 adds a `latest` tag alongside the commit SHA; it was not available during this bench test.
 
 ## Troubleshooting
 

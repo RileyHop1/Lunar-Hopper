@@ -17,7 +17,7 @@ nav:
       - Verify Your Environment: environment/verify.md
       - Legacy Jetson Nano: environment/legacy-jetson-nano.md
   - Deployment and Operation:
-      - Mission Image Deployment and Startup: deployment/mission-image.md
+      - ARM64 Bench Image Deployment and Startup: deployment/mission-image.md
   - Project Planning:
       - Mapping Architecture: architecture.md
       - Software Architecture Reference: architecture-reference.md

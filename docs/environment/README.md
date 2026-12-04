@@ -21,4 +21,4 @@ Edit the repository with your usual editor. The container guide shows how to mou
 
 ## ARM64 bench development
 
-For the original Jetson Nano, follow [Legacy Jetson Nano bring-up](legacy-jetson-nano.md). To test the published mission image and Python startup/update scripts, see [Mission image deployment and startup](../deployment/mission-image.md).
+For the original Jetson Nano, follow [Legacy Jetson Nano bring-up](legacy-jetson-nano.md). To test the published ARM64 bench image and Python startup/update scripts, see [ARM64 bench image deployment and startup](../deployment/mission-image.md).
