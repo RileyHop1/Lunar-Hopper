@@ -1,3 +1,10 @@
+"""Deploy a Lunar Hopper Docker image on the current machine.
+
+Use the optional `tag` to choose an image version, `--local` to use the
+Docker cache without pulling, and `--role` to select the image and
+container pair. With no role, use the existing bench image.
+"""
+
 import argparse
 import logging
 import subprocess
@@ -19,6 +26,7 @@ DEPLOYMENTS = {
 
 
 def main():
+    """Parse the CLI arguments and pass them to update()."""
     parser = argparse.ArgumentParser()
 
     parser.add_argument("tag", nargs="?", help="Image tag (defaults to latest)")
@@ -34,7 +42,12 @@ def main():
 
 
 def deploy(image_ref, container_name):
+    """Replace one named container with an image already on this machine.
 
+    Args:
+        image_ref: Full local image reference, including its tag.
+        container_name: Exact name of the container to replace and restart.
+    """
     res = subprocess.run(
         [
             "docker",
@@ -67,6 +80,17 @@ def deploy(image_ref, container_name):
 
 
 def update(tag="latest", local=False, role="bench"):
+    """Check that the selected image is available, then deploy it.
+
+    Args:
+        tag: Image version. None or an empty value resolves to "latest".
+        local: If true, inspect the local image instead of pulling it.
+        role: "bench", "module", or "base-station". Selects both the
+            image and the only container this call may replace.
+
+    Only the bench role tries its cached "stable" image on failure, and
+    only if its container is not running. Other roles report the error.
+    """
     image, container_name = DEPLOYMENTS[role]
     image_ref = f"{image}:{tag or 'latest'}"
 
