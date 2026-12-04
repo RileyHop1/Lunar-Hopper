@@ -4,7 +4,7 @@
 
 JDR's senior engineering project, **Lunar Hopper — Distributed Autonomous Terrain Mapping**, draws inspiration from lunar exploration but targets general terrain surveying with lightweight aerial robots. The revised concept distributes sensing and flight control to a drone and computationally intensive mapping to a stationary hub.
 
-The drone follows a preplanned survey route around the home station, collecting overlapping camera images and timestamped sensor data. An STM32-based flight controller runs autopilot firmware for local state estimation and control. PX4 is preferred for ROS 2 integration, subject to hardware and integration testing. A Jetson Nano at the home station is the candidate for centralized SLAM and terrain reconstruction. Live transmission is the proposed primary data path, with local recording or buffering where practical.
+The current working direction separates survey data acquisition from post-flight terrain mapping at a stationary ground hub. The first software proof starts with a representative recording, without requiring the aircraft, live streaming, or a final sensor selection. The [mapping architecture](architecture.md) identifies the hardware and interface choices still to confirm.
 
 [Firefly Aerospace’s Blue Ghost mission](https://www.nasa.gov/news-release/touchdown-carrying-nasa-science-fireflys-blue-ghost-lands-on-moon/) provides context for lunar surface science. [Intuitive Machines’ Grace hopper](https://www.nasa.gov/mission/polar-resources-ice-mining-experiment-1-prime-1/) is a reference for the planned use of hops to reach additional survey sites.
 
@@ -12,16 +12,15 @@ Read [Why we switched to Lunar Hopper](why-lunar-hopper.md) for the story behind
 
 ## Project goals
 
-- Demonstrate local stabilization, sensor fusion and preplanned route execution on a low-cost drone.
-- Deliver time-aligned camera observations and telemetry to the stationary mapping hub.
-- Estimate the survey trajectory with SLAM and reconstruct terrain elevations, retaining source observations for review.
-- Design interfaces around vehicle identifiers and coordinate frames so future drones can contribute to a shared map.
+- Reproduce a recording-to-map workflow with a known dataset.
+- Keep flight control separate from acquisition, transfer, and mapping.
+- Evaluate the resulting 3D terrain map against an independent reference.
 
 ## Prototype scope
 
-The Earth-based demonstrator targets one drone and one stationary hub. Begin with bench and manual-flight capture tests, then demonstrate supervised execution of a preplanned survey route and reconstruction of a measurable terrain map. Multi-drone flight and coordination are future work, not prototype acceptance criteria. A drone budget of approximately $150 is an aspirational target, not a verified bill of materials; payload, flight time, sensor quality and compatibility may require revision. The existing [hardware plan](https://uwjdr.atlassian.net/browse/JDR-58) and [carrier selection](https://uwjdr.atlassian.net/browse/JDR-59) need review against the revised concept.
+Start with bench replay, then validate acquisition on the selected hardware. Integrate flight only after the necessary checks and approvals. The Earth-based demonstrator targets one drone and one stationary hub. Live mapping and multi-drone coordination are future work, not acceptance criteria for the first proof.
 
-The ROS 2 Jazzy workspace, Docker setup, and existing tests carry forward. See the [software roadmap](software-roadmap.md) for the migration work and open decisions.
+The ROS 2 Jazzy workspace, Docker setup, and existing tests carry forward. See the [software roadmap](software-roadmap.md) for sequencing.
 
 ## Start here
 
@@ -43,13 +42,15 @@ This is a provisional navigation structure for team review. Entries marked plann
 | --- | --- | --- |
 | Project overview | Purpose, goals, scope, and mission workflow | This home page |
 | Getting started | Required tools, local setup, container builds, first ROS run, and troubleshooting | [Environment setup](environment/README.md) |
-| Architecture and interfaces | System diagram, package structure, message definitions, and design decisions | [Software roadmap](software-roadmap.md) (architecture and interfaces to be validated) |
+| Architecture and interfaces | System diagram, package structure, message definitions, and design decisions | [Mapping architecture](architecture.md) |
 | Development guide | Git workflow, documentation-first development, testing workflow, naming, and formatting | [Git](git-conventions.md), [development](software-development-conventions.md), [C++](cpp-conventions.md), and [Python](python-conventions.md) conventions |
 | Simulation and testing | Simulation setup, test commands, scenarios, and results | Practical guides planned |
 | Deployment and operation | Prototype setup and operation, health checks, and map and data retrieval | [Mission image deployment](deployment/mission-image.md); health checks and map retrieval planned |
 | Roadmap and project status | Major goals, dependencies, open decisions, and verified progress | [Software roadmap](software-roadmap.md) |
 
-## Previous project documentation
+## Historical designs
+
+An early Lunar Hopper design flew the mapping computer; a later proposal used live camera streaming to a ground hub. Both are historical concepts rather than the current baseline.
 
 The following working documents describe the original search-and-rescue mission and preserve the context for earlier design and test decisions. The Lunar Hopper transition is tracked in [JDR-51](https://uwjdr.atlassian.net/browse/JDR-51).
 
