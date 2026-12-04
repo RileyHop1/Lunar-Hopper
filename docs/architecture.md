@@ -1,33 +1,31 @@
-# Mapping architecture
+# Lunar Hopper software architecture
 
-Status: working direction for team review. This page defines the first software proof and separates pending design decisions from implemented behavior.
+**Status: working design for review.** The hardware loop and interface contracts are not frozen. The diagram shows the proposed end state, not installed hardware or the acceptance criteria for the first demo.
+
+![Proposed Lunar Hopper architecture: a detachable Pi-based recorder delivers sensor recordings to a Jetson ground station; optional carrier integration is separated.](assets/lunar-hopper-software-architecture.svg)
+
+[Open the diagram](assets/lunar-hopper-software-architecture.svg) · [Editable Graphviz source](assets/lunar-hopper-software-architecture.dot) · [Detailed software reference](architecture-reference.md)
 
 ## First proof: recorded input to a reviewable map
 
 ```text
-Representative sensor recording
+Representative LiDAR + IMU recording
   -> replay and input validation
   -> ground-station mapping
-  -> 3D terrain map and associated trajectory
-  -> comparison with independently measured reference terrain
+  -> trajectory and local 3D terrain map
+  -> comparison against independent reference terrain
 ```
 
-Start on the bench with a known input. Record the dataset, configuration, and results so another teammate can repeat the run. A successful replay shows the data path works; it does not by itself establish accuracy, flight readiness, or a verified sensor choice.
+The mapping estimator does not consume GNSS. The Earth prototype may use GNSS separately for carrier operation or ground-truth collection. A successful replay is a software integration result, not proof of map accuracy or flight readiness. Start with one recording; live mapping, map stitching across vehicles, and autonomous flight are not prerequisites.
 
-## Hardware and software boundaries
+## Proposed system boundary
 
-| Boundary | Working role | Still to confirm |
+| Diagram region | Working design | What still needs agreement or evidence |
 | --- | --- | --- |
-| Flight controller | Keep aircraft control independent of the mapping and transfer path. | Supported carrier hardware and approved integration. |
-| Airborne acquisition | Capture and retain timestamped terrain measurements with the metadata needed to interpret them. | Sensor and compute selection, message types, time base, frames, calibration, recording format. |
-| Capture to ground | Deliver a complete recording for post-flight processing. Recorded replay substitutes for the airborne producer during the first software proof. | Retrieval method, failure behavior, and how transfer completeness is verified. |
-| Ground mapping | Use a stationary Jetson-class host as the working direction for reconstruction and review. | Board/runtime compatibility, mapping implementation, output format, and resource limits. |
-| Evaluation | Compare the result against a separately measured reference. | Test fixture, metrics, and acceptance values. |
+| A · Detachable payload | Raspberry Pi 5 running ROS 2 Jazzy: acquisition, calibration context, mission state, and local recording. A Pico is proposed as a separate watchdog, not the estimator. | Selected sensor and driver, time base and frames, recording format, and which watchdog functions are needed. |
+| B · Ground station | A Jetson-class host ingests complete recordings, replays them into LiDAR–inertial mapping, and saves a local map and trajectory. | Exact compute target and compatibility, replay acceptance, retrieval and receipt protocol, and evaluation method. |
+| C · Carrier | Flight control remains independent of the mapping pipeline. A compatible telemetry or health interface is conditional. | Carrier selection and any optional integration; no autonomous recovery or flight-readiness claim. |
 
-When the team confirms the hardware loop, record the selected devices, interfaces, and validation evidence here. Do not treat a candidate device or an illustrative diagram as an approved purchase.
+The proposed data path is local recording followed by ground processing. Put bulk recording transfer and mission status on separate interfaces. Point-cloud alignment, map cataloging and versioning in the diagram are subsequent integration work, not proof-of-concept gates. Earlier airborne-mapper and live-camera-stream designs are historical iterations.
 
-## Out of scope for the first proof
-
-Live mapping, continuous raw-data streaming, and multi-drone coordination are not prerequisites. Earlier removable airborne-mapper and live-camera-stream concepts are historical design iterations, not current implementation instructions.
-
-See the [software roadmap](software-roadmap.md) for the order of work and the [environment guide](environment/README.md) for the existing ROS 2 development checks.
+When the team locks the hardware loop, record the selected devices, interface contracts, and verification evidence here. See the [software roadmap](software-roadmap.md) and [environment guide](environment/README.md).
