@@ -28,14 +28,23 @@ def main():
 def deploy(tag):
 
     res = subprocess.run(
-        ["docker", "ps", "-q", "-a", "--filter", f"name=^/{BENCH_CONTAINER_NAME}$"],
+        [
+            "docker",
+            "ps",
+            "-q",
+            "-a",
+            "--filter",
+            f"name=^/{BENCH_CONTAINER_NAME}$",
+        ],
         capture_output=True,
         text=True,
         check=True,
     )
 
     if res.stdout.strip():
-        subprocess.run(["docker", "stop", f"{BENCH_CONTAINER_NAME}"], check=True)
+        subprocess.run(
+            ["docker", "stop", f"{BENCH_CONTAINER_NAME}"], check=True
+        )
         subprocess.run(["docker", "rm", f"{BENCH_CONTAINER_NAME}"], check=True)
     subprocess.run(
         [
@@ -62,11 +71,17 @@ def update(tag="latest", local=False):
     try:
         if not local:
             subprocess.run(
-                ["docker", "pull", f"{BENCH_IMAGE}:{tag or 'latest'}"], check=True
+                ["docker", "pull", f"{BENCH_IMAGE}:{tag or 'latest'}"],
+                check=True,
             )
         else:
             subprocess.run(
-                ["docker", "image", "inspect", f"{BENCH_IMAGE}:{tag or 'latest'}"],
+                [
+                    "docker",
+                    "image",
+                    "inspect",
+                    f"{BENCH_IMAGE}:{tag or 'latest'}",
+                ],
                 stdout=subprocess.DEVNULL,
                 check=True,
             )
@@ -77,7 +92,13 @@ def update(tag="latest", local=False):
     except subprocess.CalledProcessError as e:
         logger.error("Command failed: %s, exit code %s", e.cmd, e.returncode)
         res = subprocess.run(
-            ["docker", "ps", "-q", "--filter", f"name=^/{BENCH_CONTAINER_NAME}$"],
+            [
+                "docker",
+                "ps",
+                "-q",
+                "--filter",
+                f"name=^/{BENCH_CONTAINER_NAME}$",
+            ],
             capture_output=True,
             text=True,
             check=True,
