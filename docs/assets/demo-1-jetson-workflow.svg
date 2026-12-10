@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="570" viewBox="0 0 870 570" role="img" aria-labelledby="t d">
+<title id="t">Lunar Hopper Demo 1 Jetson flow</title><desc id="d">The finalized bag is replayed into SLAM and reconstruction. Separately, a Python script starts processing and records the run in SQLite.</desc>
+<defs><marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#315D89"/></marker><marker id="green" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#237466"/></marker></defs>
+<rect width="870" height="570" rx="20" fill="#F7FAFD"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="435" y="47" text-anchor="middle" fill="#172C44" font-size="25" font-weight="bold">Demo 1 · Jetson workflow</text>
+<text x="51" y="104" fill="#315D89" font-size="15" font-weight="bold">DATA PATH</text>
+<text x="505" y="104" fill="#237466" font-size="15" font-weight="bold">CONTROL AND CATALOG</text>
+<g fill="none" stroke="#315D89" stroke-width="2" marker-end="url(#blue)"><path d="M218 194V232"/><path d="M218 294V332"/><path d="M218 399V439"/></g>
+<text x="230" y="318" font-size="11" fill="#315D89">ROS topics</text>
+<g fill="none" stroke="#237466" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#green)"><path d="M505 218H464V248H386"/><path d="M505 243H449V357H386"/><path d="M662 267V385"/></g>
+<text x="662" y="325" text-anchor="middle" font-size="12" fill="#237466" stroke="#F7FAFD" stroke-width="5" paint-order="stroke">Register / update run</text>
+<rect x="51" y="132" width="335" height="62" rx="11" fill="#EAF2FC" stroke="#315D89"/><text x="218.5" y="158" text-anchor="middle" font-size="16" font-weight="bold" fill="#172C44">Finalized MCAP bag</text><text x="218.5" y="179" text-anchor="middle" font-size="12" fill="#39526A">Input copied from the Pi</text>
+<rect x="51" y="232" width="335" height="62" rx="11" fill="#EAF2FC" stroke="#315D89"/><text x="218.5" y="258" text-anchor="middle" font-size="16" font-weight="bold" fill="#172C44">rosbag2 play</text><text x="218.5" y="279" text-anchor="middle" font-size="12" fill="#39526A">Publishes the recorded streams locally</text>
+<rect x="51" y="332" width="335" height="67" rx="11" fill="#EAF2FC" stroke="#315D89"/><text x="218.5" y="360.5" text-anchor="middle" font-size="16" font-weight="bold" fill="#172C44">SLAM + reconstruction</text><text x="218.5" y="381.5" text-anchor="middle" font-size="12" fill="#39526A">Estimate motion and build the map</text>
+<rect x="51" y="439" width="335" height="67" rx="11" fill="#EAF2FC" stroke="#315D89"/><text x="218.5" y="467.5" text-anchor="middle" font-size="16" font-weight="bold" fill="#172C44">Trajectory + terrain cloud</text><text x="218.5" y="488.5" text-anchor="middle" font-size="12" fill="#39526A">Two output files on the Jetson</text>
+<rect x="505" y="186" width="313" height="81" rx="11" fill="#E8F6F0" stroke="#237466"/><text x="661.5" y="221.5" text-anchor="middle" font-size="16" font-weight="bold" fill="#172C44">Python run script</text><text x="661.5" y="242.5" text-anchor="middle" font-size="12" fill="#39526A">Takes a bag path; starts mapper and replay</text>
+<rect x="505" y="385" width="313" height="89" rx="11" fill="#E8F6F0" stroke="#237466"/><text x="661.5" y="424.5" text-anchor="middle" font-size="16" font-weight="bold" fill="#172C44">SQLite run catalog</text><text x="661.5" y="445.5" text-anchor="middle" font-size="12" fill="#39526A">One row: bag path, output paths, status</text>
+</g></svg>
