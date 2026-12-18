@@ -22,6 +22,7 @@ nav:
       - Production Release: deployment/production-release.md
   - Project Planning:
       - Mapping Architecture: architecture.md
+      - Demo 1 Pi Topic Map: demo-1-pi-topics.md
       - Software Architecture Reference: architecture-reference.md
       - Software Roadmap: software-roadmap.md
   - Contributing:
