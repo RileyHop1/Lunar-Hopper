@@ -50,6 +50,7 @@ def check_container_health(container_name, grace_period=5):
         ["docker", "inspect", "-f", "{{.State.Running}}", container_name],
         capture_output=True,
         text=True,
+        check=False,
     )
 
     if res.returncode != 0:
