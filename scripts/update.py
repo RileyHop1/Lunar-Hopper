@@ -8,6 +8,7 @@ container pair. With no role, use the existing bench image.
 import argparse
 import logging
 import subprocess
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,29 @@ def main():
 
     args = parser.parse_args()
     update(args.tag, args.local, args.role)
+
+
+def check_container_health(container_name, grace_period=5):
+    time.sleep(grace_period)
+    res = subprocess.run(
+        ["docker", "inspect", "-f", "{{.State.Running}}", container_name],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    if res.returncode != 0:
+        logger.error("encountered: %s on health check", res.stderr.strip())
+        return False
+
+    is_running = res.stdout.strip() == "true"
+
+    if is_running:
+        logger.info("Health check passed for %s", container_name)
+    else:
+        logger.error("Health check failed: %s is not running", container_name)
+
+    return is_running
 
 
 def deploy(image_ref, container_name):
@@ -117,6 +141,14 @@ def update(tag="latest", local=False, role="bench"):
 
         pulling = False
         deploy(image_ref, container_name)
+
+        if not check_container_health(container_name):
+            logger.error("Health check failed for %s", container_name)
+            return  # Might be better to raise here, I'm not sure yet.
+
+        stable_ref = f"{image}:{STABLE_TAG}"
+        subprocess.run(["docker", "tag", image_ref, stable_ref], check=True)
+        logger.info("Promoted %s to %s", image_ref, stable_ref)
         logger.info("Successful update")
 
     except subprocess.CalledProcessError as e:
