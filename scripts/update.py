@@ -52,6 +52,7 @@ def check_container_health(
         ["docker", "inspect", "-f", "{{.State.Running}}", container_name],
         capture_output=True,
         text=True,
+        check=True,
     )
 
     if res.returncode != 0:
@@ -67,6 +68,7 @@ def check_container_health(
             ["docker", "inspect", "-f", "{{.Image}}", container_name],
             capture_output=True,
             text=True,
+            check=True,
         )
 
         running_image_id = img_res.stdout.strip()
