@@ -8,6 +8,7 @@ container pair. With no role, use the existing bench image.
 import argparse
 import logging
 import subprocess
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +42,45 @@ def main():
 
     args = parser.parse_args()
     update(args.tag, args.local, args.role)
+
+
+def check_container_health(
+    container_name, expected_image_id=None, grace_period=5
+):
+    time.sleep(grace_period)
+    res = subprocess.run(
+        ["docker", "inspect", "-f", "{{.State.Running}}", container_name],
+        capture_output=True,
+        text=True,
+    )
+
+    if res.returncode != 0:
+        logger.error("encountered: %s on health check", res.stderr.strip())
+        return False
+
+    if res.stdout.strip() != "true":
+        logger.error("Health check failed: %s is not running", container_name)
+        return False
+
+    if expected_image_id is not None:
+        img_res = subprocess.run(
+            ["docker", "inspect", "-f", "{{.Image}}", container_name],
+            capture_output=True,
+            text=True,
+        )
+
+        running_image_id = img_res.stdout.strip()
+
+        if img_res.returncode != 0 or running_image_id != expected_image_id:
+            logger.error(
+                "Health check failed: %s running image %s != expected %s",
+                container_name,
+                running_image_id,
+                expected_image_id,
+            )
+            return False
+
+    return True
 
 
 def deploy(image_ref, container_name):
@@ -115,8 +155,28 @@ def update(tag="latest", local=False, role="bench"):
                 check=True,
             )
 
+        id_res = subprocess.run(
+            ["docker", "image", "inspect", "-f", "{{.Id}}", image_ref],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+        expected_image_id = id_res.stdout.strip()
+
         pulling = False
         deploy(image_ref, container_name)
+
+        if not check_container_health(
+            container_name,
+            expected_image_id=expected_image_id,
+        ):
+            logger.error("Health check failed for %s", container_name)
+            return  # Might be better to raise here, I'm not sure yet.
+
+        stable_ref = f"{image}:{STABLE_TAG}"
+        subprocess.run(["docker", "tag", image_ref, stable_ref], check=True)
+        logger.info("Promoted %s to %s", image_ref, stable_ref)
         logger.info("Successful update")
 
     except subprocess.CalledProcessError as e:
