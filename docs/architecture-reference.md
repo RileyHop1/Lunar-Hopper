@@ -1,33 +1,24 @@
 # Lunar Hopper software reference
 
-**Status:** proposed design captured December 3, 2026. Identifiers refer to the [architecture diagram](architecture.md). Confirm hardware choices and freeze the interface contract before treating this as an implementation baseline.
+**Status:** stereo mapping design baseline, December 9, 2026 (Pacific). See the [software map](architecture.md). Interfaces and package versions are candidates pending replay and hardware checks.
 
-## Payload: acquire and preserve data (A1–A6)
+## Module: capture and record
 
-- **A1–A2:** Capture LiDAR point clouds and IMU samples. Unitree L2 is a candidate, not a procurement decision. Verify driver support, timestamp domains, units, per-point timing, and the LiDAR-to-IMU transform. Preserve capture timestamps, frame IDs, and calibration/configuration identifiers. A known recording can replace live input at this boundary.
-- **A3–A4:** The Pi 5 owns the proposed mission and recorder lifecycle: precheck, record, finalize, and await transfer. The recording candidate is rosbag2 with MCAP. A closed recording includes sensor samples and the transforms and context required for replay.
-- **A5–A6:** Keep lightweight mission status separate from bulk files. The discussion proposed ROS 2 Jazzy with Fast DDS for commands and status, and a Pico/UART heartbeat for independent payload health. Discovery, QoS, timeouts, and reset circuitry are not approved contracts. Wireless loss should not by itself destroy a local recording.
+- Use the OAK-D S2 USB monochrome stereo pair and built-in IMU through the [DepthAI ROS v3 driver for Jazzy](https://docs.luxonis.com/software-v3/depthai/ros/driver). The center RGB stream is not required. Connect over USB 3 to the Pi 5.
+- Record synchronized left/right images, paired camera calibration, IMU, and required static transforms to rosbag2/MCAP on local microSD. Preserve acquisition timestamps, sensor rates, units, calibration provenance, and frame IDs. Specify topic names, types, QoS, frame conventions, and stale/drop behavior in [JDR-103](https://uwjdr.atlassian.net/browse/JDR-103).
+- Precheck, record, finalize, and preserve the source until ground intake has verified it. Keep file transfer separate from any status messages. Live streaming is not required. If onboard sparse tracking is tested later, logging has priority. The Pico watchdog is optional, not part of the sensor path.
 
-## Ground station: ingest, replay, evaluate (B1–B10)
+## Ground station: ingest, replay, reconstruct
 
-- **B1–B3:** Use per-payload and per-mission identifiers. Post-flight transfer over local Wi-Fi using rsync over SSH is a candidate; the final retrieval policy remains open. Verify a completed recording against a manifest and checksums, persist it, then acknowledge receipt. Keep the source until verified acknowledgement; quarantine incomplete datasets instead of processing them as valid.
-- **B4:** Evaluate FAST-LIO2 first on known-good LiDAR/IMU input; Point-LIO is an alternative. Compare the upstream reference run with replay through the project interface using the same data. Store the trajectory, local point cloud, and run configuration. A candidate algorithm or sensor vendor example is not evidence of Jazzy compatibility.
-- **B5–B10 (follow-on):** Evaluate PCL/Generalized ICP for registration into a shared frame. Acceptance should consider overlap, convergence, and plausibility; a low residual alone is insufficient. Preserve rejected inputs and keep the last accepted map unchanged. The discussion proposed versioned PCD outputs, SQLite for metadata/provenance (not point storage), and RViz2 via PointCloud2 and TF. Retention and acceptance limits are open.
+- Jetson Orin Nano with local NVMe storage: verify the completed recording and manifest, persist the input, then replay it. Keep raw inputs and mapper configuration so a run can be reproduced. A transport choice is not required for the first offline replay.
+- In [JDR-118](https://uwjdr.atlassian.net/browse/JDR-118), smoke-test an ORB-SLAM3 candidate on known stereo input, then validate the IMU timing and initialization separately. Save the estimated trajectory and sparse landmarks. Keep the ground-side topic and frame design in [JDR-102](https://uwjdr.atlassian.net/browse/JDR-102).
+- Reconstruct a dense local surface separately using rectified stereo depth and estimated camera poses. Score surface error, coverage, and trajectory drift separately against independent references. No GNSS or simulator truth in the estimator. Multi-run stitching, cataloging, and onboard mapping are follow-on work.
 
-## Interface and deployment decisions
+## Verification
 
-| Boundary | Proposed contract | Verify before freezing |
-| --- | --- | --- |
-| Driver/recording → mapping | LiDAR + IMU, capture time, frames, calibration/configuration | Message schema, units, clock alignment, replay and dropped-input behavior |
-| Payload ↔ ground control | Commands, acknowledgement and health, identified by payload and mission | Namespace, QoS, discovery and authorization |
-| Payload → ground files | Finalized recording, manifest and verified receipt | Selected retrieval method, retry behavior, durable ingest |
-| Carrier (C1) ↔ payload | Optional health/state or abort request; flight controller retains authority | Compatible controller and independent recovery, evaluated separately from mapping |
+1. Verify capture playback, calibration, time alignment, and output topics on one recording.
+2. Record a trajectory and a dense terrain cloud, or document the first reproducible blocker. Sparse tracking alone is not a map-quality result.
+3. Run the measured-terrain check ([JDR-76](https://uwjdr.atlassian.net/browse/JDR-76)) and later Gazebo integration ([JDR-115](https://uwjdr.atlassian.net/browse/JDR-115)) independently of carrier selection.
+4. Measure module power draw ([JDR-121](https://uwjdr.atlassian.net/browse/JDR-121)) before selecting portable power. This design does not qualify a carrier or a flight.
 
-The existing Jazzy/ARM64 Docker and CI setup remains the starting point. Separate payload and ground images are proposed; neither the final image split nor compatibility on the target Jetson has been demonstrated. Confirm exact Jetson model, OS/runtime, sensors, permissions, networking, persistent storage, and replay on real hardware. A successful container start is not a mapping result.
-
-## Verification order
-
-1. Replay a known recording and save a reproducible local map and trajectory or a specific blocker.
-2. Compare the output with independently measured reference terrain. Keep GNSS out of the estimator and keep accuracy thresholds provisional until approved.
-3. Verify time/frame conventions, calibration metadata, transfer integrity, duplicate handling, and preservation of inputs after failure.
-4. Only then evaluate multi-recording registration, storage policies, or optional carrier integration separately. Nothing here constitutes flight qualification.
+Unitree/Point-LIO and FAST-LIO2 work remains historical or alternate-path evidence, not a requirement for the stereo build.
