@@ -8,6 +8,7 @@ site/
 /packages/**/build/
 /packages/**/install/
 /packages/**/log/
+/bags/
 
 # Python test and bytecode caches
 __pycache__/
