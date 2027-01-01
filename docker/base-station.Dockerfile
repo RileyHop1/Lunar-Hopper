@@ -5,7 +5,7 @@ WORKDIR /ros_ws
 
 COPY packages/lunar_hopper_environment_test/ src/lunar_hopper_environment_test/
 # Add this role's ROS package once it exists, for example:
-# COPY packages/lunar_hopper_mapper/ src/lunar_hopper_mapper/
+COPY packages/lunar_hopper_mapper/ src/lunar_hopper_mapper/
 
 RUN source /opt/ros/jazzy/setup.bash \
     && apt-get update \
